@@ -2,15 +2,21 @@
   "name": "IT Reference Calculator",
   "short_name": "IT Calc",
   "description": "Free subnet, RAID, storage, uptime, DNS, and email security tools for IT pros. Works offline.",
+  "id": "./",
   "start_url": "./",
+  "categories": ["utilities", "productivity"],
   "scope": "./",
   "display": "standalone",
   "background_color": "#0b0f14",
   "theme_color": "#0b0f14",
+  "shortcuts": [
+    { "name": "Subnet Planner", "url": "./#planner", "icons": [{ "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Wi-Fi QR Code", "url": "./#wifiqr", "icons": [{ "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ],
   "icons": [
     { "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
   ]
 }
