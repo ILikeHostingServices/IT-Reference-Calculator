@@ -1,8 +1,17 @@
-CHANGELOG.md v2.4.5 (Last Rev: 2026-11-26)
+CHANGELOG.md v2.5.0 (Last Rev: 2026-12-03)
 
 # Changelog
 
 Newest first. Versions are Major.Minor.Patch, always three places. Dates are YYYY-MM-DD.
+
+## v2.5.0 - 2026-12-03
+
+### Added
+- Install App button in the header (Chrome and Edge, hidden once installed or when the browser offers no install).
+- Manifest: `id`, categories, and app-icon shortcuts to Subnet Planner and Wi-Fi QR Code; a real maskable icon with safe-zone padding.
+
+### Changed
+- The service worker is now network-first with the cache as the offline fallback, so a deploy shows on the next load instead of one load later. Offline navigation falls back to the cached page.
 
 ## v2.4.5 - 2026-11-26
 
