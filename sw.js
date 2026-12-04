@@ -1,6 +1,6 @@
-/* sw.js v1.0.1 (Last Rev: 2026-11-25) */
+/* sw.js v1.1.0 (Last Rev: 2026-12-03) */
 /* sw.js - offline support. Precaches every file the page needs, then serves same-origin GET
-   requests stale-while-revalidate: instant from cache, refreshed in the background. DNS lookups
+   requests network-first: a deploy shows on the next load, and the cache answers when offline. DNS lookups
    (other origins) and HEAD requests (the footer build time) always go to the network.
    The cache name follows Calc.VERSION, so bumping the version replaces the cache.
    tests/site.test.js fails if a file the page loads is missing from ASSETS. */
@@ -16,6 +16,7 @@ const ASSETS = [
   "assets/img/ilhs-mark.svg",
   "assets/img/icon-192.png",
   "assets/img/icon-512.png",
+  "assets/img/icon-maskable-512.png",
   "assets/fonts/familjen-grotesk-500.woff2",
   "assets/fonts/familjen-grotesk-700.woff2",
   "assets/fonts/source-sans-3-var.woff2",
@@ -68,11 +69,15 @@ self.addEventListener("fetch", event => {
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
   event.respondWith(caches.open(CACHE).then(async cache => {
     const key = url.pathname.endsWith("/") ? "./" : req;
-    const cached = await cache.match(key, { ignoreSearch: true });
-    const fresh = fetch(req).then(res => {
+    try {
+      const res = await fetch(req);
       if (res.ok && res.type === "basic") cache.put(key, res.clone());
       return res;
-    }).catch(() => cached);
-    return cached || fresh;
+    } catch (err) {
+      const cached = await cache.match(key, { ignoreSearch: true });
+      if (cached) return cached;
+      if (req.mode === "navigate") return cache.match("./");
+      throw err;
+    }
   }));
 });

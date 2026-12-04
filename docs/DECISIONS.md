@@ -6,6 +6,14 @@ Newest first. Never delete an entry. To change a decision, add a new entry that 
 
 Entry format: ID, date (YYYY-MM-DD), decision, why, evidence label, how to undo. Entries D-001 to D-011 were moved here from the former `MEMORY.md` and `CLAUDE.md` on 2026-11-25.
 
+## D-021 - Network-First Service Worker (Refines D-001 Offline Support)
+
+- Date: 2026-12-03
+- Decision: `sw.js` fetches from the network first and falls back to the cache, instead of cache first with a background refresh.
+- Why: Cache first showed visitors the previous version for one load after every deploy (seen in Edge on 2026-11-26). Offline use is unchanged.
+- Evidence: `[TESTED]` see CHANGELOG v2.5.0.
+- Undo: Restore the cache-first fetch handler.
+
 ## D-020 - Two-Tier Capitalization Guideline (Refines D-019)
 
 - Date: 2026-11-26
