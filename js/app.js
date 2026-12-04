@@ -1,4 +1,4 @@
-/* js/app.js v1.3.3 (Last Rev: 2026-11-26) */
+/* js/app.js v1.4.0 (Last Rev: 2026-12-03) */
 /* app.js - page shell: builds the grouped tool menu from the <section class="tool"> elements, routes
    between tools with the URL hash (#tool?field=value), keeps share links in sync with the inputs,
    adds Copy Link / Copy Results buttons, runs the Ctrl+K search, and fills in the footer.
@@ -338,4 +338,15 @@
   if ("serviceWorker" in navigator && (location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname))) {
     navigator.serviceWorker.register("sw.js").catch(err => console.warn("Offline mode unavailable:", err));
   }
+
+  /* ---------- Install button (Chromium only; other browsers install from their own menu) ---------- */
+  const installBtn = $("install-btn");
+  let installPrompt = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; installBtn.hidden = false; });
+  window.addEventListener("appinstalled", () => { installPrompt = null; installBtn.hidden = true; });
+  installBtn.addEventListener("click", async () => {
+    if (!installPrompt) return;
+    const p = installPrompt; installPrompt = null; installBtn.hidden = true;
+    await p.prompt();
+  });
 })();
