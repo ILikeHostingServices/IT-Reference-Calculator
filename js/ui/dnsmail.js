@@ -1,4 +1,4 @@
-/* js/ui/dnsmail.js v1.0.0 (Last Rev: 2026-11-12) */
+/* js/ui/dnsmail.js v1.1.0 (Last Rev: 2026-12-10) */
 /* UI: DNS and email tools - DNS lookup, SPF/DKIM/DMARC checker and builders, header analyzer.
    Lookups run only when a button is pressed (or a shared link names a domain), never on typing. */
 (function () {
@@ -6,7 +6,7 @@
   const U = Calc.UI, $ = U.$;
 
   /* ---------- DNS Lookup ---------- */
-  let dnsController;
+  let dnsController, emailRun = 0; // bumping emailRun discards a check still in flight
   async function dnsLookup(types) {
     const nameEl = $("dns-name"), err = $("dns-error"), out = $("dns-out");
     U.hideError(err);
@@ -47,6 +47,7 @@
       $("dns-all").addEventListener("click", () => dnsLookup(["A", "AAAA", "CNAME", "MX", "NS", "TXT", "CAA"]));
       $("dns-name").addEventListener("keydown", e => { if (e.key === "Enter") dnsLookup([sel.value]); });
     },
+    reset: () => { if (dnsController) dnsController.abort(); $("dns-out").innerHTML = ""; U.hideError($("dns-error")); },
     // A shared link with a name runs the lookup once the page opens.
     afterSetState: s => { if (s["dns-name"] || s.name) dnsLookup([$("dns-type").value]); },
   });
@@ -70,7 +71,7 @@
   }
 
   async function checkEmail() {
-    const err = $("email-error"), out = $("email-out");
+    const err = $("email-error"), out = $("email-out"), mine = ++emailRun;
     U.hideError(err);
     out.innerHTML = "";
     try {
@@ -87,6 +88,7 @@
         resolve(`_smtp._tls.${domain}`).catch(() => []),
         resolve(`default._bimi.${domain}`).catch(() => []),
       ]);
+      if (mine !== emailRun) return;
       out.innerHTML = "";
 
       section(out, "MX (Mail Servers)");
@@ -124,6 +126,7 @@
         bimi.some(r => /^v=BIMI1/i.test(r)) ? { level: "ok", text: "BIMI logo record published" } : { level: "info", text: "No BIMI record (optional: shows your logo in some inboxes; needs DMARC enforcement)" },
       ]);
     } catch (e) {
+      if (mine !== emailRun) return;
       out.innerHTML = "";
       U.showError(err, e.message);
     }
@@ -151,6 +154,8 @@
 
       const dmIds = ["email-dm-p", "email-dm-sp", "email-dm-pct", "email-dm-rua", "email-dm-ruf", "email-dm-adkim", "email-dm-aspf"].map($);
       U.live(dmIds, () => {
+        const pct = Number($("email-dm-pct").value); // blank is 0, and means "leave it out"
+        if (!Number.isInteger(pct) || pct < 0 || pct > 100) { $("email-dm-out").textContent = "Percent of mail must be a whole number from 0 to 100."; return; }
         $("email-dm-out").textContent = Calc.EmailAuth.buildDmarc({
           p: $("email-dm-p").value, sp: $("email-dm-sp").value, pct: $("email-dm-pct").value,
           rua: $("email-dm-rua").value.trim(), ruf: $("email-dm-ruf").value.trim(),
@@ -158,6 +163,7 @@
         });
       });
     },
+    reset: () => { emailRun++; $("email-out").innerHTML = ""; U.hideError($("email-error")); },
     afterSetState: s => { if (s.domain) checkEmail(); },
   });
 

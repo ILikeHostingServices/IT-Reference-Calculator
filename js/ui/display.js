@@ -1,4 +1,4 @@
-/* js/ui/display.js v1.1.2 (Last Rev: 2026-11-26) */
+/* js/ui/display.js v1.1.3 (Last Rev: 2026-12-10) */
 /* UI: Display - resolutions by aspect ratio, resolution to aspect ratio lookup, and pixel density. */
 (function () {
   "use strict";
@@ -91,7 +91,7 @@
 
       showGroup.addEventListener("click", () => {
         groupSel.value = showGroup.dataset.group;
-        updateGroup();
+        groupSel.dispatchEvent(new Event("change", { bubbles: true })); // redraws and updates the share link
         groupSel.scrollIntoView({ behavior: "smooth", block: "center" });
       });
       groupSel.addEventListener("change", updateGroup);

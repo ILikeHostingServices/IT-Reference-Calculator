@@ -1,4 +1,4 @@
-/* js/ui/capacity.js v1.1.0 (Last Rev: 2026-11-25) */
+/* js/ui/capacity.js v1.1.1 (Last Rev: 2026-12-10) */
 /* UI: Storage, capacity, and infrastructure tools - RAID (with rebuild risk), Storage / RAM,
    transfer time, backup storage, camera/NVR storage, uptime/SLA, PoE/UPS, power and heat, and
    switch ports. */
@@ -252,6 +252,8 @@
       const preset = $("nvr-preset");
       STREAMS.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; preset.appendChild(o); });
       preset.addEventListener("change", () => { if (preset.value) { $("nvr-bitrate").value = preset.value; $("nvr-bitrate").dispatchEvent(new Event("input")); } });
+      // A hand-typed bitrate no longer matches the stream picked in the menu.
+      $("nvr-bitrate").addEventListener("input", () => { if (preset.value !== $("nvr-bitrate").value) preset.value = ""; });
       U.live(["nvr-cameras", "nvr-bitrate", "nvr-hours", "nvr-motion", "nvr-days"].map($), () => {
         $("nvr-results").hidden = true;
         const r = Cap.nvrStorage({

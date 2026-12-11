@@ -1,4 +1,4 @@
-/* style.css v3.0.2 (Last Rev: 2026-11-26)
+/* style.css v3.1.0 (Last Rev: 2026-12-10)
    IT Reference Calculator styles. Colors, fonts, header, and buttons follow the ILHS brand as used on
    ilhs.app (ILikeHostingServices/ILHS-Primary-Website site/assets/css/site.css). Dark first; light follows
    the system setting. Every size comes from the ILHS Shared Sizing Spec block below, pinned in
@@ -118,6 +118,7 @@ kbd { font-size: var(--fs-label); border: 1px solid var(--line); border-bottom-w
    the ilhs.app link goes (the mark already links there), and Search loses its shortcut hint. */
 @media (max-width: 639px) {
   .wordmark, .top-actions .site-link { display: none; }
+  .brand { flex: none; min-width: var(--tap); justify-content: center; }
   .search-btn kbd { display: none; }
   .search-btn { padding: 0 0.75rem; }
 }
@@ -257,6 +258,7 @@ textarea.field, .form-row textarea { width: 100%; min-height: 8rem; resize: vert
 .unit-grid h4 span { display: block; font-weight: normal; color: var(--muted); font-family: var(--body); }
 .unit-table td:first-child { text-align: right; font-family: var(--mono); word-break: break-all; }
 .unit-table td:last-child { width: 4rem; color: var(--muted); font-family: var(--mono); }
+.data-table tr.current { background: var(--accent-soft); }
 .unit-table tr.best td { font-weight: 700; color: var(--accent); }
 .preset-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
 .chip { min-height: var(--tap); min-width: var(--tap); padding: 0.25rem 0.75rem; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--text); font: inherit; font-size: var(--fs-small); cursor: pointer; }
