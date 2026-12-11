@@ -1,8 +1,27 @@
-CHANGELOG.md v2.6.0 (Last Rev: 2026-12-10)
+CHANGELOG.md v2.7.0 (Last Rev: 2026-12-10)
 
 # Changelog
 
 Newest first. Versions are Major.Minor.Patch, always three places. Dates are YYYY-MM-DD.
+
+## v2.7.0 - 2026-12-10
+
+### Added
+- Password Generator: PIN type, a custom symbol list, and 5 or 10 results at once with Copy All.
+- Installed app only: header clears the status bar, no rubber-band scrolling, and the header and menu are not selectable.
+
+### Changed
+- Storage / RAM is now Data Conversions (links to `#storage` still work).
+- Password Generator is one card with a Type menu. It no longer has Copy Results, so passwords only leave through their own copy buttons.
+- Home lists tools as tiles by group. Port Reference, IP Reference, Quick Links, and SSL Certificate Checker moved to a new Reference group.
+- The header logo and title open this site's home; ilhs.app stays on the right and is linked from the footer.
+- The footer stays at the bottom of the window (except on phones and short windows).
+- Drop-down lists are styled to match the site in Chrome and Edge; the subnet sizes line up in columns.
+
+### Fixed
+- Labels squeezed boxes in two-column cards, cutting off examples and menu choices.
+- Commands and record names wrapped across lines.
+- Pages shifted sideways depending on whether they had a scrollbar.
 
 ## v2.6.0 - 2026-12-10
 

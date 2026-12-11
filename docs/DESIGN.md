@@ -1,4 +1,4 @@
-DESIGN.md v1.5.0 (Last Rev: 2026-12-10)
+DESIGN.md v1.6.0 (Last Rev: 2026-12-10)
 
 # Design
 
@@ -18,7 +18,7 @@ How the calculator presents itself and behaves to visitors and to contributors. 
 - **Examples:** example inputs are placeholders; read inputs with `Calc.UI.val` (text), `num`, or `need` (numbers), which fall back to the placeholder when the box is empty. Do not put demo data in `value=` unless the field drives other fields. A tool with row lists adds `clearAll` and `restoreExamples` (rows only) to its definition and gets Clear All and Restore Examples buttons.
 - **Reset:** `app.js` gives every tool with inputs a Reset button that restores each box, menu, and checkbox to its starting state and fires its events. A tool whose output does not redraw from those events (lookup results, button output) adds `reset()`.
 - **Copy Results:** copies the tool name, visible result tables, boxes, outputs, and check lists, any text from the tool's `resultsText()`, and a share link. Never include secrets.
-- **Live updates:** every tool recalculates on input; there are no Calculate buttons except network lookups and generators. Storage / RAM multiplies only quantity x size (size x size was removed on purpose).
+- **Live updates:** every tool recalculates on input; there are no Calculate buttons except network lookups and generators. Data Conversions multiplies only quantity x size (size x size was removed on purpose).
 - **Resolutions tool:** data lives in `GROUPS` in `js/resolution.js`. Ultrawide "21:9" panels reduce to 64:27, 43:18, or 12:5, and 1366x768 is 683:384; those rows carry `nominal: true`, and the lookup treats anything within `MARKETED_TOLERANCE_PCT` (3%, in `js/ui/display.js`) as a nominal match. Standard groups are at least about 6% apart, so do not raise the tolerance much. Compare reduced ratios, never the group key string (16:10 reduces to 8:5).
 - **Errors:** a tool's logic throws an `Error` with a plain-language message; `Calc.UI.live` shows it in the tool's `.error` element. The app logs nothing on success.
 - **Example data:** only example domains, documentation IP ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, 2001:db8::/32), `alex.morgan@example.com`, and "Northwind Traders".
@@ -33,7 +33,7 @@ How the calculator presents itself and behaves to visitors and to contributors. 
 
 ## User Interface
 
-- **Layout:** a one-row 56 px header (ILHS mark, wordmark, app title, Search Tools, link to ilhs.app; phones drop the wordmark and the ilhs.app link); Home, the default page, lists every tool by group at full width; on other pages the tool menu sits beside the active tool from 960 px wide, with a collapsible "All Tools" menu below that; one tool shown at a time. Each tool section carries a `data-summary` sentence that Home shows. The footer is two short lines. No horizontal page scroll at any width from 320 px up; wide tables scroll inside a focusable region.
+- **Layout:** a one-row 56 px header (ILHS mark, wordmark, and app title, which open this site's Home; Search Tools; link to ilhs.app; phones drop the wordmark and the ilhs.app link); Home, the default page, lists every tool by group at full width; on other pages the tool menu sits beside the active tool from 960 px wide, with a collapsible "All Tools" menu below that; one tool shown at a time. Each tool section carries a `data-summary` sentence that Home shows. The footer is two short lines. No horizontal page scroll at any width from 320 px up; wide tables scroll inside a focusable region.
 - **Brand:** colors, fonts, header, and buttons copy ilhs.app. Only the brand palette is used: `--bg`, `--surface`, `--surface-2`, `--line`, `--text`, `--muted`, `--accent` (teal), `--accent-ink`, `--accent-soft`, `--amber` (warnings), `--red` (errors). No greens or second accents. `--field-line` is a mix of `--muted` and `--line` for form field borders.
 - **Contrast:** all text pairs meet WCAG AA (4.5:1) in both themes; form field borders meet 3:1 (WCAG 1.4.11) through `--field-line` `[TESTED]` (2026-11-25).
 - **Themes:** dark by default, light when the system asks for it. Printing always uses the light palette.
@@ -48,6 +48,19 @@ How the calculator presents itself and behaves to visitors and to contributors. 
 - **Print:** menus, buttons, and notes are hidden. The Wi-Fi QR Code tool prints as a one-page sign: optional title, "Wi-Fi", QR code, network name, and the password when chosen.
 - **External links:** Quick Links and reference links open in a new tab with `rel="noopener noreferrer"`.
 - **Brand check before publishing:** the brand guide (`org/brand/BRANDING.md`), sizing spec (`org/brand/SIZING.md`), and org rules (`org/conventions.md`) are in the private `ILikeHostingServices/ilhs-internal` repository. When the sizing spec changes, update `css/style.css` and `docs/shared/ilhs-sizing-tokens.css` together. Re-check with `tests/browser-conformance.js` (sizing at every test size, zoom, headings, axe-core WCAG 2.2 AA) and `tests/browser-e2e.js`.
+
+## Deviations From The ILHS Baseline
+
+Owner-approved on 2026-12-10, kept here so they can be reviewed and folded into the baseline.
+
+1. The header logo and wordmark open the app's own Home, not ilhs.app. ilhs.app is the right-hand header link.
+2. The footer's company name links to https://ilhs.app/ (phones hide the header link).
+3. The footer is sticky at the bottom of windows at least 600 x 600 px, with tighter padding than before.
+4. Monospace placeholder text uses `--fs-small`, below the input size. Typed text is unchanged.
+5. Select drop-downs are themed with `appearance: base-select` where the browser supports it.
+6. `scrollbar-gutter: stable` from 600 px wide.
+7. Installed-app (`display-mode: standalone`) rules: safe-area top padding, no overscroll, frame text not selectable.
+8. Home is a tile grid by group, with a Reference group added.
 
 ## Principles
 

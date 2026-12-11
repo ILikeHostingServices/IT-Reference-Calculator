@@ -1,4 +1,4 @@
-/* js/password.js v1.0.0 (Last Rev: 2026-11-12) */
+/* js/password.js v1.1.0 (Last Rev: 2026-12-10) */
 /* Password.js - password and passphrase generation with the browser's cryptographic random source
    (crypto.getRandomValues), plus entropy estimates. Nothing is stored or sent anywhere. */
 window.Calc = window.Calc || {};
@@ -27,15 +27,17 @@ Calc.Password = (function () {
     return x % max;
   }
 
-  function generatePassword({ length, lower, upper, digits, symbols, avoidAmbiguous }) {
+  function generatePassword({ length, lower, upper, digits, symbols, avoidAmbiguous, symbolSet }) {
     if (!Number.isInteger(length) || length < 4 || length > 256) throw new Error("Length must be 4 to 256");
     const chosen = [];
     if (lower) chosen.push(SETS.lower);
     if (upper) chosen.push(SETS.upper);
     if (digits) chosen.push(SETS.digits);
-    if (symbols) chosen.push(SETS.symbols);
+    // A custom symbol list is deduplicated so a repeated character is not picked more often.
+    if (symbols) chosen.push([...new Set(String(symbolSet || "").replace(/\s/g, "") || SETS.symbols)].join(""));
     if (!chosen.length) throw new Error("Pick at least one character type");
     const sets = chosen.map(s => (avoidAmbiguous ? s.replace(AMBIGUOUS, "") : s));
+    if (sets.some(s => !s)) throw new Error("Every symbol listed is a look-alike. Add others or turn off Avoid Look-Alikes");
     const pool = sets.join("");
     if (length < sets.length) throw new Error("Length is shorter than the number of character types");
     // One from each chosen set, the rest from the full pool, then shuffle (Fisher-Yates).
@@ -65,6 +67,13 @@ Calc.Password = (function () {
     return { value: picked.join(separator), entropyBits: entropy };
   }
 
+  function generatePin(length) {
+    if (!Number.isInteger(length) || length < 3 || length > 32) throw new Error("Use 3 to 32 digits");
+    let value = "";
+    for (let i = 0; i < length; i++) value += randomInt(10);
+    return { value, entropyBits: length * Math.log2(10) };
+  }
+
   // Plain-language strength from entropy bits (offline cracking, fast hashes assumed).
   function strength(bits) {
     if (bits < 40) return "Weak: crackable quickly";
@@ -74,5 +83,5 @@ Calc.Password = (function () {
     return "Excellent";
   }
 
-  return { SETS, randomInt, generatePassword, generatePassphrase, strength };
+  return { SETS, randomInt, generatePassword, generatePassphrase, generatePin, strength };
 })();

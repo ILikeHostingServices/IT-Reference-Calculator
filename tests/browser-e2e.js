@@ -1,4 +1,4 @@
-/* tests/browser-e2e.js v1.1.1 (Last Rev: 2026-12-10) */
+/* tests/browser-e2e.js v1.2.0 (Last Rev: 2026-12-10) */
 /* End-to-end browser checks: share links, copy buttons, search, DNS and email tools against mocked DNS over HTTPS,
    header analyzer, secrets kept out of links, QR, offline mode. Not part of node --test or CI. Usage:
      npx wrangler dev --port 8790 --var PRIMARY_HOST:127.0.0.1
@@ -64,6 +64,8 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process
   await p.goto(BASE + '#password'); await p.waitForTimeout(200);
   const pw = await p.textContent('#password-out .primary');
   ok(pw.length === 20 && !p.url().includes(encodeURIComponent(pw)), 'Password generated (20 chars) and not in the URL');
+  await p.selectOption('#password-type', 'phrase'); await p.selectOption('#password-count', '5'); await p.waitForTimeout(200);
+  ok((await p.$$('#password-out .secret-list li')).length === 5 && await p.$eval('#password-length', e => !e.offsetParent), 'Passphrase type makes 5 and hides the character options');
   await p.goto(BASE + '#wifiqr'); await p.fill('#wifiqr-ssid', 'Guest WiFi'); await p.fill('#wifiqr-pass', 'correct horse'); await p.waitForTimeout(300);
   ok(!(await p.$eval('#wifiqr-box', e => e.hidden)) && !p.url().includes('correct'), 'Wi-Fi QR renders; password kept out of URL');
   const dark = await p.$eval('#wifiqr-canvas', c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 50) n++; return n; });
