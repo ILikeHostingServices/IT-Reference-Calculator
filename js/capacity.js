@@ -1,4 +1,4 @@
-/* js/capacity.js v1.1.0 (Last Rev: 2026-11-25) */
+/* js/capacity.js v1.2.0 (Last Rev: 2026-12-10) */
 /* Capacity.js - planning math: transfer time and bandwidth, backup repository size, camera/NVR
    storage, uptime and SLA, PoE budget, UPS runtime, RAID rebuild time and read-error risk, and
    display pixel density. Sizes are bytes, rates are bits per second unless a name says otherwise. */
@@ -16,6 +16,11 @@ Calc.Capacity = (function () {
   }
   function nonNegative(n, name) {
     if (!isFinite(n) || n < 0) throw new Error(`${name} must be zero or more`);
+    return n;
+  }
+
+  function atMost(n, max, name) {
+    if (n > max) throw new Error(`${name} cannot be more than ${max}`);
     return n;
   }
 
@@ -41,7 +46,7 @@ Calc.Capacity = (function () {
   function transferTime(bytes, bitsPerSecond, efficiencyPct = 100) {
     nonNegative(bytes, "Size");
     positive(bitsPerSecond, "Link speed");
-    const eff = positive(efficiencyPct, "Efficiency") / 100;
+    const eff = atMost(positive(efficiencyPct, "Efficiency"), 100, "Efficiency") / 100;
     const effectiveBps = bitsPerSecond * eff;
     const seconds = (bytes * 8) / effectiveBps;
     return { seconds, effectiveBps, bytesPerSecond: effectiveBps / 8 };
@@ -50,7 +55,7 @@ Calc.Capacity = (function () {
   function requiredBandwidth(bytes, seconds, efficiencyPct = 100) {
     nonNegative(bytes, "Size");
     positive(seconds, "Time window");
-    const eff = positive(efficiencyPct, "Efficiency") / 100;
+    const eff = atMost(positive(efficiencyPct, "Efficiency"), 100, "Efficiency") / 100;
     return { bitsPerSecond: (bytes * 8) / seconds / eff };
   }
 
@@ -58,11 +63,11 @@ Calc.Capacity = (function () {
   // daily change rate, then data reduction (compression x dedupe) and growth headroom.
   function backupRepository({ sourceBytes, changePct, dailyKept, weeklyFullsKept, monthlyFullsKept, reductionRatio, growthPct, years }) {
     nonNegative(sourceBytes, "Source data");
-    const change = nonNegative(changePct, "Daily change") / 100;
+    const change = atMost(nonNegative(changePct, "Daily change"), 100, "Daily change") / 100;
     const ratio = positive(reductionRatio, "Data reduction ratio");
     const fulls = 1 + nonNegative(weeklyFullsKept, "Weekly fulls") + nonNegative(monthlyFullsKept, "Monthly fulls");
     const incrementals = nonNegative(dailyKept, "Daily restore points");
-    const grownSource = sourceBytes * Math.pow(1 + nonNegative(growthPct, "Yearly growth") / 100, nonNegative(years, "Planning years"));
+    const grownSource = sourceBytes * Math.pow(1 + nonNegative(growthPct, "Yearly growth") / 100, atMost(nonNegative(years, "Planning years"), 50, "Planning years"));
     const fullBytes = fulls * grownSource;
     const incBytes = incrementals * grownSource * change;
     const raw = fullBytes + incBytes;
@@ -73,8 +78,8 @@ Calc.Capacity = (function () {
   function nvrStorage({ cameras, bitrateMbps, hoursPerDay, days, motionPct }) {
     positive(cameras, "Cameras");
     positive(bitrateMbps, "Bitrate");
-    const recordingShare = positive(motionPct, "Recording share") / 100;
-    const secondsPerDay = Math.min(24, positive(hoursPerDay, "Hours per day")) * HOUR * recordingShare;
+    const recordingShare = atMost(positive(motionPct, "Recording share"), 100, "Recording share") / 100;
+    const secondsPerDay = atMost(positive(hoursPerDay, "Hours per day"), 24, "Hours per day") * HOUR * recordingShare;
     const bytesPerCameraDay = (bitrateMbps * 1e6 / 8) * secondsPerDay;
     const total = bytesPerCameraDay * cameras * positive(days, "Days kept");
     return { bytesPerCameraDay, perDay: bytesPerCameraDay * cameras, total, bandwidthMbps: bitrateMbps * cameras };
@@ -122,6 +127,7 @@ Calc.Capacity = (function () {
 
   // items: [{ qty, watts }]. Budget check against the switch's PoE budget.
   function poeBudget(items, budgetWatts) {
+    nonNegative(budgetWatts, "PoE budget");
     const used = items.reduce((sum, i) => sum + nonNegative(i.qty, "Quantity") * nonNegative(i.watts, "Watts"), 0);
     const ports = items.reduce((sum, i) => sum + i.qty, 0);
     return { used, ports, budget: budgetWatts, remaining: budgetWatts - used, pct: budgetWatts > 0 ? (used / budgetWatts) * 100 : null };
@@ -132,8 +138,9 @@ Calc.Capacity = (function () {
   function upsRuntime({ loadWatts, batteryWh, efficiencyPct, upsWatts, agingPct }) {
     positive(loadWatts, "Load");
     positive(batteryWh, "Battery capacity");
-    const eff = positive(efficiencyPct, "Inverter efficiency") / 100;
-    const health = (100 - nonNegative(agingPct, "Battery wear")) / 100;
+    const eff = atMost(positive(efficiencyPct, "Inverter efficiency"), 100, "Inverter efficiency") / 100;
+    const health = (100 - atMost(nonNegative(agingPct, "Battery wear"), 100, "Battery wear")) / 100;
+    nonNegative(upsWatts || 0, "UPS rating");
     const loadShare = upsWatts > 0 ? loadWatts / upsWatts : null;
     const hours = (batteryWh * health * eff) / loadWatts;
     const penalty = loadShare === null ? 1 : Math.max(0.6, 1 - Math.max(0, loadShare - 0.5) * 0.5);

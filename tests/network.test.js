@@ -132,3 +132,15 @@ test("DNS helpers", () => {
   assert.equal(Calc.DNS.joinTxt('"v=spf1 include:a.com " "-all"'), "v=spf1 include:a.com -all");
   assert.throws(() => Calc.DNS.normalizeName("not a domain!"), /not a valid/);
 });
+
+test("IPv4 list of every range of one size", () => {
+  const r = Calc.IPv4.listSubnets("10.0.101.0", 29);
+  assert.deepEqual([r.block, r.count, r.rows.length], ["10.0.101.0/24", 32, 32]);
+  assert.deepEqual(r.rows[31], { network: "10.0.101.248", firstHost: "10.0.101.249", lastHost: "10.0.101.254", broadcast: "10.0.101.255" });
+  assert.equal(Calc.IPv4.listSubnets("172.16.5.4", 24).block, "172.16.0.0/16");
+  assert.equal(Calc.IPv4.listSubnets("10.1.2.3", 27, 22).count, 32);
+  assert.deepEqual([Calc.IPv4.listSubnets("10.0.0.0", 30, 8).count, Calc.IPv4.listSubnets("10.0.0.0", 30, 8).rows.length], [4194304, 1024]);
+  assert.equal(Calc.IPv4.listSubnets("255.255.255.255", 32).rows[255].network, "255.255.255.255");
+  assert.equal(Calc.IPv4.listSubnets("1.2.3.4", 0).rows[0].broadcast, "255.255.255.255");
+  assert.throws(() => Calc.IPv4.listSubnets("10.0.0.0", 20, 24), /smaller/);
+});
