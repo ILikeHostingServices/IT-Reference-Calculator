@@ -60,6 +60,13 @@ test("number bases", () => {
   assert.throws(() => Calc.Bits.parseBase("12", 2), /base-2/);
 });
 
+test("PIN and custom symbols", () => {
+  assert.match(Calc.Password.generatePin(8).value, /^[0-9]{8}$/);
+  assert.throws(() => Calc.Password.generatePin(2), /3 to 32/);
+  const r = Calc.Password.generatePassword({ length: 40, symbols: true, symbolSet: "## " });
+  assert.equal(r.value, "#".repeat(40));
+});
+
 test("password generation", () => {
   for (let i = 0; i < 50; i++) {
     const r = Calc.Password.generatePassword({ length: 12, lower: true, upper: true, digits: true, symbols: false, avoidAmbiguous: true });

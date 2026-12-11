@@ -1,4 +1,4 @@
-/* js/app.js v1.5.0 (Last Rev: 2026-12-10) */
+/* js/app.js v1.6.0 (Last Rev: 2026-12-10) */
 /* app.js - page shell: builds the grouped tool menu from the <section class="tool"> elements, routes
    between tools with the URL hash (#tool?field=value), keeps share links in sync with the inputs,
    adds Copy Link / Copy Results buttons, runs the Ctrl+K search, and fills in the footer.
@@ -10,7 +10,7 @@
   const sections = [...document.querySelectorAll("section.tool")];
   const toolIds = sections.map(s => s.dataset.tool);
   const DEFAULT_TOOL = toolIds[0];
-  const EXTERNAL = [{ group: "Network", title: "SSL Certificate Checker", href: "https://sslchecker.ilhs.app/" }];
+  const EXTERNAL = [{ group: "Reference", title: "SSL Certificate Checker", href: "https://sslchecker.ilhs.app/" }];
   let current = null;
 
   /* ---------- Tool menu ---------- */
@@ -57,7 +57,7 @@
   /* ---------- Home: every tool by group, with its one-line summary ---------- */
   const homeGrid = $("home-grid");
   groups.forEach(g => {
-    const card = U.el("div", "card");
+    const card = U.el("div", "home-group");
     card.appendChild(U.el("h3", "", g.name));
     const ul = U.el("ul", "tool-list");
     const add = (title, href, summary, external) => {
@@ -65,7 +65,8 @@
       const a = U.el("a", external ? "ext" : "", title);
       a.href = href;
       if (external) a.rel = "noopener";
-      li.append(a, U.el("span", "", summary));
+      a.appendChild(U.el("span", "", summary));
+      li.appendChild(a);
       ul.appendChild(li);
     };
     g.items.forEach(item => add(item.title, `#${item.id}`, item.summary));
@@ -192,7 +193,8 @@
     const copy = U.el("button", "btn small", "Copy Results");
     copy.type = "button";
     copy.addEventListener("click", () => U.copyText(resultsText(section), "Results copied"));
-    actions.append(link, copy);
+    actions.append(link);
+    if (!(U.tools[section.dataset.tool] || {}).noResults) actions.append(copy);
     // Every tool with inputs gets Reset. Tools with example rows call it Restore Examples and also get
     // Clear All, which resets the rest of the page and then empties the rows.
     const def = U.tools[section.dataset.tool];

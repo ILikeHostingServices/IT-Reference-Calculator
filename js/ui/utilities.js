@@ -1,4 +1,4 @@
-/* js/ui/utilities.js v1.3.0 (Last Rev: 2026-12-10) */
+/* js/ui/utilities.js v1.4.0 (Last Rev: 2026-12-10) */
 /* UI: Utilities - time decoder, cron explainer, chmod, number bases, password generator,
    encode/decode/hash, and Wi-Fi QR codes. All local; nothing is sent anywhere. */
 (function () {
@@ -151,36 +151,43 @@
 
   /* ---------- Password ---------- */
   U.register("password", {
+    // Passwords have their own copy buttons and never go into Copy Results.
+    noResults: true,
     init() {
-      const genPw = () => {
-        U.hideError($("password-error"));
-        try {
-          const r = Calc.Password.generatePassword({
-            length: Number($("password-length").value), lower: $("password-lower").checked, upper: $("password-upper").checked,
-            digits: $("password-digits").checked, symbols: $("password-symbols").checked, avoidAmbiguous: $("password-ambig").checked,
-          });
-          showSecret($("password-out"), r.value, `${Math.round(r.entropyBits)} bits of entropy. ${Calc.Password.strength(r.entropyBits)}`);
-        } catch (e) { $("password-out").hidden = true; U.showError($("password-error"), e.message); }
+      const type = $("password-type"), out = $("password-out"), err = $("password-error");
+      const make = () => {
+        if (type.value === "phrase") return Calc.Password.generatePassphrase({ words: Number($("password-words").value), separator: $("password-sep").value, capitalize: $("password-cap").checked, addNumber: $("password-num").checked });
+        if (type.value === "pin") return Calc.Password.generatePin(Number($("password-pin").value));
+        return Calc.Password.generatePassword({
+          length: Number($("password-length").value), lower: $("password-lower").checked, upper: $("password-upper").checked,
+          digits: $("password-digits").checked, symbols: $("password-symbols").checked, avoidAmbiguous: $("password-ambig").checked,
+          symbolSet: U.val($("password-symset")),
+        });
       };
-      const genPhrase = () => {
-        U.hideError($("password-phrase-error"));
+      const generate = () => {
+        U.hideError(err);
+        document.querySelectorAll("#t-password [data-pw]").forEach(el => { el.hidden = el.dataset.pw !== type.value; });
         try {
-          const r = Calc.Password.generatePassphrase({ words: Number($("password-words").value), separator: $("password-sep").value, capitalize: $("password-cap").checked, addNumber: $("password-num").checked });
-          showSecret($("password-phrase-out"), r.value, `${Math.round(r.entropyBits)} bits of entropy. ${Calc.Password.strength(r.entropyBits)}`);
-        } catch (e) { $("password-phrase-out").hidden = true; U.showError($("password-phrase-error"), e.message); }
+          const all = Array.from({ length: Number($("password-count").value) || 1 }, make);
+          const bits = all[0].entropyBits;
+          const note = `${Math.round(bits)} bits of entropy${all.length > 1 ? " each" : ""}. ${type.value === "pin" ? "Use a PIN only where wrong tries lock the device" : Calc.Password.strength(bits)}`;
+          const row = U.el("div", "btn-row");
+          if (all.length === 1) {
+            U.renderBox(out, { primary: all[0].value, secondary: note });
+            row.appendChild(U.copyButton(all[0].value, "Copy"));
+          } else {
+            U.renderBox(out, { secondary: note });
+            const list = U.el("ul", "secret-list");
+            all.forEach(r => { const li = document.createElement("li"); li.append(U.el("code", "", r.value), U.copyButton(r.value, "Copy")); list.appendChild(li); });
+            out.prepend(list);
+            row.appendChild(U.copyButton(all.map(r => r.value).join("\n"), "Copy All"));
+          }
+          out.appendChild(row);
+        } catch (e) { out.hidden = true; U.showError(err, e.message); }
       };
-      function showSecret(box, value, note) {
-        U.renderBox(box, { primary: value, secondary: note });
-        const row = U.el("div", "btn-row");
-        row.appendChild(U.copyButton(value, "Copy"));
-        box.appendChild(row);
-      }
-      $("password-gen").addEventListener("click", genPw);
-      $("password-gen-phrase").addEventListener("click", genPhrase);
-      ["password-length", "password-lower", "password-upper", "password-digits", "password-symbols", "password-ambig"].forEach(id => $(id).addEventListener("change", genPw));
-      ["password-words", "password-sep", "password-cap", "password-num"].forEach(id => $(id).addEventListener("change", genPhrase));
-      genPw();
-      genPhrase();
+      $("password-gen").addEventListener("click", generate);
+      document.querySelectorAll("#t-password input, #t-password select").forEach(el => el.addEventListener("change", generate));
+      generate();
     },
   });
 

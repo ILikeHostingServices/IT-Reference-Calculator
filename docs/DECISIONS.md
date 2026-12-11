@@ -1,10 +1,18 @@
-DECISIONS.md v1.5.1 (Last Rev: 2026-11-26)
+DECISIONS.md v1.6.0 (Last Rev: 2026-12-10)
 
 # Decisions
 
 Newest first. Never delete an entry. To change a decision, add a new entry that supersedes it and note the old ID. Do not relitigate a recorded decision unless new evidence invalidates it.
 
 Entry format: ID, date (YYYY-MM-DD), decision, why, evidence label, how to undo. Entries D-001 to D-011 were moved here from the former `MEMORY.md` and `CLAUDE.md` on 2026-11-25.
+
+## D-022 - App-First Header, Sticky Footer, One-Card Password Tool
+
+- Date: 2026-12-10
+- Decision: The header logo opens this site's Home; the footer is sticky where the window has room; Storage / RAM is named Data Conversions (its ID stays `storage`); Password Generator is one card; departures from the ILHS baseline are listed in `DESIGN.md`.
+- Why: Owner review of version 2.6.0.
+- Evidence: `[USER]`
+- Undo: Revert the version 2.7.0 commit.
 
 ## D-021 - Network-First Service Worker (Refines D-001 Offline Support)
 

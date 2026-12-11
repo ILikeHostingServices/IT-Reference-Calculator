@@ -1,4 +1,4 @@
-README.md v2.6.0 (Last Rev: 2026-12-10)
+README.md v2.7.0 (Last Rev: 2026-12-10)
 
 # IT Reference Calculator
 
@@ -12,7 +12,7 @@ The calculator opens on a Home page that lists every tool with a one-line summar
 | --- | --- |
 | Network | Subnet Planner (IPv4 VLSM, route summarization, IPv6 prefix split with subnet IDs); IPv4 Subnet (with a list of every range of the chosen size); IPv4 Toolkit (is this IP in that subnet, IP range to CIDR blocks, ACL wildcard masks); IPv6 Subnet (address type, embedded IPv4, reverse DNS name); IPv6 Toolkit (is this address in that prefix, EUI-64 addresses, ULA prefix generator); MAC Address (formats, vendor prefix, address type); Port Reference (searchable); IP Reference (public DNS resolvers, NTP and test servers, iperf3 servers, reserved ranges); Quick Links (other useful sites and tools); link to the SSL Certificate Checker |
 | DNS and Email | DNS Lookup (any record type, reverse lookups); Email Security (SPF with the 10-lookup count, DKIM, DMARC, MX, MTA-STS, TLS-RPT, BIMI, plus SPF and DMARC record builders); Email Header Analyzer (hop-by-hop path and delays, SPF/DKIM/DMARC results, phishing red flags) |
-| Storage and Capacity | RAID / JBOD (with rebuild time and read-error risk); Storage / RAM (unit converter, add it up, compare); Transfer Time (how long, or what speed you need); Backup Storage (GFS repository estimate); Camera / NVR Storage |
+| Storage and Capacity | RAID / JBOD (with rebuild time and read-error risk); Data Conversions (unit converter, add it up, compare); Transfer Time (how long, or what speed you need); Backup Storage (GFS repository estimate); Camera / NVR Storage |
 | Infrastructure | Uptime / SLA (allowed downtime, availability from downtime, combined availability with redundancy); PoE Budget and UPS Runtime; Power and Heat (BTU/hr, VA, amps, breaker size with the 80% rule); Switch Port Planner (switches needed with growth and uplink ports) |
 | Utilities | Time Decoder (Unix, Windows FILETIME and Active Directory, ISO); Cron Explainer (plain English plus the next runs in a chosen time zone); chmod Permissions; Number Bases; Password and Passphrase Generator; Encode, Decode, and Hash (Base64, URL, hex, HTML, SHA hashes, JWT); Wi-Fi QR Code (download, or print a sign with an optional title); Resolutions (by aspect ratio, resolution to aspect ratio, and pixel density) |
 

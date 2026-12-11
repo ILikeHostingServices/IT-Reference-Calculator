@@ -1,4 +1,4 @@
-/* js/ui/network.js v1.3.0 (Last Rev: 2026-12-10) */
+/* js/ui/network.js v1.3.1 (Last Rev: 2026-12-10) */
 /* UI: Network tools - subnet planner (IPv4 VLSM, route summarization, IPv6 prefix split), IPv4 subnet,
    IPv4 toolkit, IPv6 subnet, IPv6 toolkit, MAC address, and port reference. IP Reference and
    Quick Links are static pages with no code. */
@@ -27,7 +27,7 @@
     init() {
       const addr = $("ipv4-address"), prefix = $("ipv4-prefix"), err = $("ipv4-error"), out = $("ipv4-results");
       const within = $("ipv4-within"), list = $("ipv4-list"), listErr = $("ipv4-list-error");
-      for (let n = 0; n <= 32; n++) option(prefix, n, `/${n}  ${Calc.IPv4.uint32ToIp(Calc.IPv4.prefixToMaskUint32(n))}`);
+      for (let n = 0; n <= 32; n++) option(prefix, n, `${`/${n}`.padEnd(5, "\u00a0")}${Calc.IPv4.uint32ToIp(Calc.IPv4.prefixToMaskUint32(n))}`);
       prefix.value = "24";
       option(within, "", "Automatic");
       for (let n = 8; n <= 30; n++) option(within, n, `/${n} Block`);

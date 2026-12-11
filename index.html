@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- index.html v2.6.0 (Last Rev: 2026-12-10) -->
+<!-- index.html v2.7.0 (Last Rev: 2026-12-10) -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -29,11 +29,11 @@
 <header class="top">
   <div class="wrap">
     <div class="brand-row">
-      <a class="brand" href="https://ilhs.app/" aria-label="ILHS home">
+      <a class="brand" href="#home" aria-label="ILHS IT Reference Calculator home">
         <img src="assets/img/ilhs-mark.svg" alt="" width="30" height="30">
         <span class="wordmark">ILHS</span>
       </a>
-      <h1 class="app-title">IT Reference Calculator</h1>
+      <h1 class="app-title"><a href="#home">IT Reference Calculator</a></h1>
     </div>
     <div class="top-actions">
       <button type="button" class="search-btn" id="search-open" aria-haspopup="dialog">Search Tools <kbd>Ctrl K</kbd></button>
@@ -203,10 +203,10 @@
       </div>
     </section>
 
-    <section class="tool" id="t-ports" data-tool="ports" data-group="Network" data-title="Port Reference" data-summary="Searchable list of common TCP and UDP ports" data-keywords="tcp udp port number service firewall rule rdp smb ssh">
+    <section class="tool" id="t-ports" data-tool="ports" data-group="Reference" data-title="Port Reference" data-summary="Searchable list of common TCP and UDP ports" data-keywords="tcp udp port number service firewall rule rdp smb ssh">
       <div class="tool-head"><h2>Port Reference</h2></div>
       <div class="card">
-        <div class="form-row"><label for="ports-q">Search</label><input type="search" id="ports-q" placeholder="Port number, service, or keyword (for example 3389, smb, vpn)" autocomplete="off"></div>
+        <div class="form-row"><label for="ports-q">Search</label><input type="search" id="ports-q" placeholder="Port or service" autocomplete="off"></div>
         <p class="hint" id="ports-count"></p>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table">
           <table class="result-table data-table port-table" id="ports-table">
@@ -217,7 +217,7 @@
       </div>
     </section>
 
-    <section class="tool" id="t-ipref" data-tool="ipref" data-group="Network" data-title="IP Reference" data-summary="Public DNS resolvers, NTP and test servers, and reserved ranges" data-keywords="dns resolver public cloudflare quad9 google opendns adguard ntp time server iperf iperf3 speed test what is my ip private rfc 1918 cgnat apipa link local documentation reserved ranges">
+    <section class="tool" id="t-ipref" data-tool="ipref" data-group="Reference" data-title="IP Reference" data-summary="Public DNS resolvers, NTP and test servers, and reserved ranges" data-keywords="dns resolver public cloudflare quad9 google opendns adguard ntp time server iperf iperf3 speed test what is my ip private rfc 1918 cgnat apipa link local documentation reserved ranges">
       <div class="tool-head"><h2>IP Reference</h2></div>
       <p class="tool-intro">Common public addresses and reserved ranges. Addresses were checked on 2026-11-25; providers do change them, so confirm with the provider before hard-coding one.</p>
       <div class="card">
@@ -313,7 +313,7 @@
       </div>
     </section>
 
-    <section class="tool" id="t-links" data-tool="links" data-group="Network" data-title="Quick Links" data-summary="Other useful sites and free tools for IT work" data-keywords="links tools sites shodan censys securitytrails crt.sh mxtoolbox virustotal abuseipdb bgp peeringdb ssl labs nmap wireshark angry ip scanner putty winscp">
+    <section class="tool" id="t-links" data-tool="links" data-group="Reference" data-title="Quick Links" data-summary="Other useful sites and free tools for IT work" data-keywords="links tools sites shodan censys securitytrails crt.sh mxtoolbox virustotal abuseipdb bgp peeringdb ssl labs nmap wireshark angry ip scanner putty winscp">
       <div class="tool-head"><h2>Quick Links</h2></div>
       <p class="tool-intro">Other sites and tools worth knowing. They open in a new tab and are run by their own owners, not ILHS.</p>
       <div class="card-grid">
@@ -386,7 +386,7 @@
       <div class="card">
         <h3>Check a Domain</h3>
         <div class="form-row"><label for="email-domain">Domain</label><input type="text" id="email-domain" class="mono-input" placeholder="example.com" spellcheck="false" autocomplete="off"></div>
-        <div class="form-row"><label for="email-selectors">DKIM Selectors (Optional)</label><input type="text" id="email-selectors" class="mono-input" placeholder="Leave blank to try common ones (selector1, google, k1, ...)" spellcheck="false" autocomplete="off"></div>
+        <div class="form-row"><label for="email-selectors">DKIM Selectors (Optional)</label><input type="text" id="email-selectors" class="mono-input" placeholder="Blank tries common ones" spellcheck="false" autocomplete="off"></div>
         <div class="btn-row"><button type="button" class="btn primary" id="email-go">Check Domain</button></div>
         <p class="error" id="email-error" hidden></p>
         <div id="email-out"></div>
@@ -468,8 +468,8 @@
       </div>
     </section>
 
-    <section class="tool" id="t-storage" data-tool="storage" data-group="Storage and Capacity" data-title="Storage / RAM" data-summary="Convert units, add up drives and memory, and compare sizes" data-keywords="gb gib tb tib binary decimal convert unit ram dimm total compare free space">
-      <div class="tool-head"><h2>Storage / RAM</h2></div>
+    <section class="tool" id="t-storage" data-tool="storage" data-group="Storage and Capacity" data-title="Data Conversions" data-summary="Convert units, add up drives and memory, and compare sizes" data-keywords="storage ram memory disk drive size gb gib tb tib binary decimal convert unit ram dimm total compare free space">
+      <div class="tool-head"><h2>Data Conversions</h2></div>
       <div class="card">
         <h3>Convert a Size</h3>
         <div class="form-row"><label for="conv-amount">Size</label>
@@ -716,9 +716,9 @@
     <section class="tool" id="t-password" data-tool="password" data-group="Utilities" data-title="Password Generator" data-summary="Random passwords and passphrases" data-keywords="password passphrase generator random diceware eff entropy strong">
       <div class="tool-head"><h2>Password Generator</h2></div>
       <p class="privacy-note">Generated in your browser with its cryptographic random source. Nothing is saved or sent, and passwords are never put in share links.</p>
-      <div class="card-grid">
-        <div class="card">
-          <h3>Password</h3>
+      <div class="card narrow-card">
+        <div class="form-row"><label for="password-type">Type</label><select id="password-type"><option value="random">Random Characters</option><option value="phrase">Passphrase (Words)</option><option value="pin">PIN (Digits)</option></select></div>
+        <div data-pw="random">
           <div class="form-row"><label for="password-length">Length</label><input type="number" id="password-length" min="4" max="256" value="20"></div>
           <div class="checks">
             <label><input type="checkbox" id="password-lower" checked> a-z</label>
@@ -727,23 +727,24 @@
             <label><input type="checkbox" id="password-symbols" checked> Symbols</label>
             <label><input type="checkbox" id="password-ambig"> Avoid Look-Alikes (O 0 l 1)</label>
           </div>
-          <div class="btn-row"><button type="button" class="btn primary" id="password-gen">Generate</button></div>
-          <p class="error" id="password-error" hidden></p>
-          <div class="result-box" id="password-out" hidden></div>
+          <div class="form-row"><label for="password-symset">Symbols to Use</label><input type="text" id="password-symset" class="mono-input" placeholder="!@#$%^&amp;*()-_=+[]{};:,.?/~" spellcheck="false" autocomplete="off"></div>
         </div>
-        <div class="card">
-          <h3>Passphrase</h3>
+        <div data-pw="phrase">
           <div class="form-row"><label for="password-words">Words</label><input type="number" id="password-words" min="3" max="20" value="5"></div>
           <div class="form-row"><label for="password-sep">Separator</label><select id="password-sep"><option value="-">Hyphen (-)</option><option value=" ">Space</option><option value=".">Period (.)</option><option value="_">Underscore (_)</option><option value="">None</option></select></div>
           <div class="checks">
             <label><input type="checkbox" id="password-cap" checked> Capitalize Words</label>
-            <label><input type="checkbox" id="password-num"> Add A Number</label>
+            <label><input type="checkbox" id="password-num"> Add a Number</label>
           </div>
-          <div class="btn-row"><button type="button" class="btn primary" id="password-gen-phrase">Generate</button></div>
-          <p class="error" id="password-phrase-error" hidden></p>
-          <div class="result-box" id="password-phrase-out" hidden></div>
-          <p class="notes">Words come from the EFF Large Wordlist (7,776 words, CC BY 3.0 US, Electronic Frontier Foundation).</p>
         </div>
+        <div data-pw="pin">
+          <div class="form-row"><label for="password-pin">Digits</label><input type="number" id="password-pin" min="3" max="32" value="6"></div>
+        </div>
+        <div class="form-row"><label for="password-count">How Many</label><select id="password-count"><option value="1">1</option><option value="5">5</option><option value="10">10</option></select></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="password-gen">Generate</button></div>
+        <p class="error" id="password-error" hidden></p>
+        <div class="result-box" id="password-out" hidden></div>
+        <p class="notes" data-pw="phrase">Words come from the EFF Large Wordlist (7,776 words, CC BY 3.0 US, Electronic Frontier Foundation).</p>
       </div>
     </section>
 
@@ -836,7 +837,7 @@
 <footer class="app-footer">
   <p class="site-line"><em>It will not get any easier than this</em><span class="build-info" id="build-info"></span></p>
   <div class="brand-contact">
-    <p class="brand-line"><span class="foss">FOSS For All</span><span>Copyright (c) 2026 ILHS Software, LLC</span></p>
+    <p class="brand-line"><span class="foss">FOSS For All</span><span>Copyright (c) 2026 <a href="https://ilhs.app/">ILHS Software, LLC</a></span></p>
     <p class="contact-line"><a href="mailto:info@ilhs.app?subject=IT%20Reference%20Calculator">info@ilhs.app</a><a href="https://github.com/ILikeHostingServices/IT-Reference-Calculator" rel="noopener noreferrer">Source code on GitHub</a></p>
   </div>
 </footer>
