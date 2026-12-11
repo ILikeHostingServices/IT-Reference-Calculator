@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- index.html v2.4.5 (Last Rev: 2026-11-26) -->
+<!-- index.html v2.6.0 (Last Rev: 2026-12-10) -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -94,7 +94,7 @@
       </div>
     </section>
 
-    <section class="tool" id="t-ipv4" data-tool="ipv4" data-group="Network" data-title="IPv4 Subnet" data-summary="Network, broadcast, host range, and masks for an IPv4 address" data-keywords="cidr netmask subnet mask broadcast host range wildcard ">
+    <section class="tool" id="t-ipv4" data-tool="ipv4" data-group="Network" data-title="IPv4 Subnet" data-summary="Network, broadcast, host range, and masks for an IPv4 address" data-keywords="cidr netmask subnet mask broadcast host range ranges list all subnets wildcard ">
       <div class="tool-head"><h2>IPv4 Subnet Calculator</h2></div>
       <div class="card">
         <div class="form-row">
@@ -102,12 +102,21 @@
           <input type="text" id="ipv4-address" placeholder="192.168.1.10" class="mono-input" autocomplete="off" spellcheck="false">
         </div>
         <div class="form-row">
-          <label for="ipv4-prefix">Prefix Length (CIDR)</label>
-          <input type="number" id="ipv4-prefix" placeholder="24" min="0" max="32">
+          <label for="ipv4-prefix">Subnet Size</label>
+          <select id="ipv4-prefix"></select>
         </div>
         <p class="hint">Tip: type 10.0.0.5/22 in the address box to set both at once.</p>
         <p class="error" id="ipv4-error" hidden></p>
         <table class="result-table kv" id="ipv4-results" hidden><tbody></tbody></table>
+      </div>
+      <div class="card">
+        <h3>All Ranges of This Size</h3>
+        <div class="form-row">
+          <label for="ipv4-within">Show Ranges Within</label>
+          <select id="ipv4-within"></select>
+        </div>
+        <p class="error" id="ipv4-list-error" hidden></p>
+        <div id="ipv4-list"></div>
       </div>
       <p class="hint">Public DNS resolvers, NTP servers, and test servers are in <a href="#ipref">IP Reference</a>.</p>
     </section>
@@ -762,7 +771,7 @@
       <p class="privacy-note">Built in your browser. The password is never sent anywhere or put in share links.</p>
       <div class="card">
         <div class="form-row"><label for="wifiqr-ssid">Network Name (SSID)</label><input type="text" id="wifiqr-ssid" placeholder="Guest WiFi" autocomplete="off" spellcheck="false"></div>
-        <div class="form-row"><label for="wifiqr-pass">Password</label><input type="text" id="wifiqr-pass" autocomplete="off" spellcheck="false" data-nostate></div>
+        <div class="form-row"><label for="wifiqr-pass">Password</label><input type="text" id="wifiqr-pass" placeholder="Needed to make the code" autocomplete="off" spellcheck="false" data-nostate></div>
         <div class="form-row"><label for="wifiqr-sec">Security</label><select id="wifiqr-sec"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP (outdated)</option><option value="nopass">None (open network)</option></select></div>
         <div class="form-row"><label for="wifiqr-title">Sign Title (Optional)</label><input type="text" id="wifiqr-title" placeholder="Family Home" autocomplete="off" maxlength="40"></div>
         <div class="checks"><label><input type="checkbox" id="wifiqr-hidden"> Hidden Network</label><label><input type="checkbox" id="wifiqr-showpass" checked> Show the Password on the Printed Sign</label></div>

@@ -1,4 +1,4 @@
-/* js/ui/network.js v1.2.1 (Last Rev: 2026-11-25) */
+/* js/ui/network.js v1.3.0 (Last Rev: 2026-12-10) */
 /* UI: Network tools - subnet planner (IPv4 VLSM, route summarization, IPv6 prefix split), IPv4 subnet,
    IPv4 toolkit, IPv6 subnet, IPv6 toolkit, MAC address, and port reference. IP Reference and
    Quick Links are static pages with no code. */
@@ -6,25 +6,45 @@
   "use strict";
   const U = Calc.UI, $ = U.$;
 
+  // "10.0.0.5/22" in an address box sets the size without rewriting what is being typed (rewriting on
+  // each key turned "/22" into "/2" plus a stray "2"). Changing the size then drops the suffix.
+  function splitCidr(addr, prefix, max) {
+    const [ip, b] = U.val(addr).trim().split("/");
+    if (b !== undefined && b !== "") {
+      if (!/^\d+$/.test(b) || Number(b) > max) throw new Error(`Prefix must be between 0 and ${max}`);
+      prefix.value = String(Number(b));
+    }
+    return ip;
+  }
+  function dropSuffixOnChange(addr, prefix) {
+    const drop = () => { addr.value = addr.value.split("/")[0]; };
+    prefix.addEventListener(prefix.tagName === "SELECT" ? "change" : "input", drop);
+  }
+  const option = (select, value, text) => { const o = document.createElement("option"); o.value = value; o.textContent = text; select.appendChild(o); };
+
   /* ---------- IPv4 Subnet ---------- */
   U.register("ipv4", {
     init() {
       const addr = $("ipv4-address"), prefix = $("ipv4-prefix"), err = $("ipv4-error"), out = $("ipv4-results");
-      U.live([addr, prefix], () => {
+      const within = $("ipv4-within"), list = $("ipv4-list"), listErr = $("ipv4-list-error");
+      for (let n = 0; n <= 32; n++) option(prefix, n, `/${n}  ${Calc.IPv4.uint32ToIp(Calc.IPv4.prefixToMaskUint32(n))}`);
+      prefix.value = "24";
+      option(within, "", "Automatic");
+      for (let n = 8; n <= 30; n++) option(within, n, `/${n} Block`);
+      dropSuffixOnChange(addr, prefix);
+      U.live([addr, prefix, within], () => {
         out.hidden = true;
-        let ip = U.val(addr).trim();
-        let p = U.need(prefix, "a prefix length");
-        if (ip.includes("/")) {
-          const [a, b] = ip.split("/");
-          ip = a;
-          if (b !== "") { p = Number(b); prefix.value = b; addr.value = a; }
-        }
+        list.innerHTML = "";
+        U.hideError(listErr);
+        const ip = splitCidr(addr, prefix, 32);
+        const p = Number(prefix.value);
         const info = Calc.IPv4.subnetInfo(ip, p);
         U.renderKV(out, [
           ["IP address", info.ip],
           ["Prefix / CIDR", `/${info.prefix}`],
           ["Netmask", info.netmask],
           ["Wildcard mask", info.wildcardMask],
+          ["Binary netmask", Calc.IPv4.parseIp(info.netmask).map(o => o.toString(2).padStart(8, "0")).join(".")],
           ["Network address", info.network],
           ["Broadcast address", info.prefix >= 31 ? "None (/31 and /32)" : info.broadcast],
           ["First usable host", info.firstHost],
@@ -33,7 +53,20 @@
           ["Usable hosts", info.usableHosts.toLocaleString()],
           ["Class (informational)", info.ipClass, { copy: false }],
           ["Private (RFC 1918, loopback, link-local)", info.isPrivate ? "Yes" : "No", { copy: false }],
+          ["Reverse DNS (PTR) name", `${info.ip.split(".").map(Number).reverse().join(".")}.in-addr.arpa`],
         ]);
+        try {
+          const r = Calc.IPv4.listSubnets(ip, p, within.value === "" ? undefined : Number(within.value));
+          const table = U.renderData(list, ["Network", "Usable host range", "Broadcast"],
+            r.rows.map(s => [`${s.network}/${p}`, `${s.firstHost} - ${s.lastHost}`, s.broadcast]),
+            { monoCols: [0, 1, 2], caption: `/${p} ranges in ${r.block}` });
+          const mine = r.rows.findIndex(s => s.network === info.network);
+          if (mine >= 0) table.tBodies[0].rows[mine].className = "current";
+          const total = r.count.toLocaleString();
+          list.prepend(U.el("p", "notes", `${r.block} holds ${total} range${r.count === 1 ? "" : "s"} of /${p}.${r.count > r.rows.length ? ` Showing the first ${r.rows.length.toLocaleString()}: pick a smaller block to see others.` : ""}${mine >= 0 ? " The highlighted row holds your address." : ""}`));
+        } catch (e) {
+          U.showError(listErr, e.message);
+        }
       }, err);
     },
   });
@@ -142,15 +175,11 @@
   U.register("ipv6", {
     init() {
       const addr = $("ipv6-address"), prefix = $("ipv6-prefix"), err = $("ipv6-error"), out = $("ipv6-results");
+      dropSuffixOnChange(addr, prefix);
       U.live([addr, prefix], () => {
         out.hidden = true;
-        let ip = U.val(addr).trim();
-        let p = U.need(prefix, "a prefix length");
-        if (ip.includes("/")) {
-          const [a, b] = ip.split("/");
-          ip = a;
-          if (b !== "") { p = Number(b); prefix.value = b; addr.value = a; }
-        }
+        const ip = splitCidr(addr, prefix, 128);
+        const p = U.need(prefix, "a prefix length");
         const info = Calc.IPv6.subnetInfo(ip, p);
         U.renderKV(out, [
           ["Address type", info.type, { copy: false }],

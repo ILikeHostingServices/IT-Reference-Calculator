@@ -1,4 +1,4 @@
-/* js/app.js v1.4.0 (Last Rev: 2026-12-03) */
+/* js/app.js v1.5.0 (Last Rev: 2026-12-10) */
 /* app.js - page shell: builds the grouped tool menu from the <section class="tool"> elements, routes
    between tools with the URL hash (#tool?field=value), keeps share links in sync with the inputs,
    adds Copy Link / Copy Results buttons, runs the Ctrl+K search, and fills in the footer.
@@ -141,6 +141,22 @@
     if (location.hash !== h) history.replaceState(null, "", h);
   }, 300);
 
+  /* ---------- Reset ---------- */
+  // Every box, menu, and checkbox goes back to how the page first showed it, then fires its events so
+  // results redraw. Row lists and output areas are the tool's own (restoreExamples / reset).
+  const initial = new Map();
+  const controls = section => [...section.querySelectorAll("input, select, textarea")].filter(el => !el.closest(".list-row, .storage-row"));
+  function resetTool(section) {
+    const def = U.tools[section.dataset.tool];
+    const list = controls(section).filter(el => initial.has(el));
+    list.forEach(el => { const v = initial.get(el); if (el.type === "checkbox") el.checked = v; else el.value = v; });
+    // Menus first: some of them fill other boxes.
+    list.sort((a, b) => (b.tagName === "SELECT") - (a.tagName === "SELECT"));
+    list.forEach(el => { const v = initial.get(el); if (el.type === "checkbox") el.checked = v; else el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); });
+    if (def && def.restoreExamples) def.restoreExamples();
+    if (def && def.reset) def.reset();
+  }
+
   /* ---------- Tool header buttons ---------- */
   // Copy Results: the tool name, every visible result (tables, boxes, outputs, check lists, and any
   // text the tool adds itself), then a link that reopens the tool with the same inputs.
@@ -177,16 +193,19 @@
     copy.type = "button";
     copy.addEventListener("click", () => U.copyText(resultsText(section), "Results copied"));
     actions.append(link, copy);
-    // Tools with example rows (row lists) get Clear All and Restore Examples.
+    // Every tool with inputs gets Reset. Tools with example rows call it Restore Examples and also get
+    // Clear All, which resets the rest of the page and then empties the rows.
     const def = U.tools[section.dataset.tool];
+    const button = (label, fn) => {
+      const b = U.el("button", "btn small", label);
+      b.type = "button";
+      b.addEventListener("click", () => { fn(); syncHash(); });
+      actions.appendChild(b);
+    };
     if (def && def.clearAll) {
-      [["Clear all", "clearAll"], ["Restore Examples", "restoreExamples"]].forEach(([label, fn]) => {
-        const b = U.el("button", "btn small", label);
-        b.type = "button";
-        b.addEventListener("click", () => { def[fn](); syncHash(); });
-        actions.appendChild(b);
-      });
-    }
+      button("Clear all", () => { resetTool(section); def.clearAll(); });
+      button("Restore Examples", () => resetTool(section));
+    } else if (controls(section).length) button("Reset", () => resetTool(section));
     head.appendChild(actions);
     section.addEventListener("input", syncHash);
     section.addEventListener("change", syncHash);
@@ -205,6 +224,7 @@
       console.error(`Tool "${section.dataset.tool}" failed to start`, e);
     }
     captureDefaults(section);
+    controls(section).forEach(el => initial.set(el, el.type === "checkbox" ? el.checked : el.value));
   });
 
   function parseHash() {
@@ -240,6 +260,7 @@
     activate(id, opts);
     if (Object.keys(params).length) applyState(id, params);
   }
+  document.querySelector(".skip").addEventListener("click", e => { e.preventDefault(); $("main").focus(); });
   window.addEventListener("hashchange", () => route({ focus: true }));
   nav.addEventListener("click", e => {
     const a = e.target.closest("a[data-tool]");
