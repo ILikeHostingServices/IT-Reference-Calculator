@@ -1,4 +1,4 @@
-DESIGN.md v1.4.0 (Last Rev: 2026-11-26)
+DESIGN.md v1.5.0 (Last Rev: 2026-12-10)
 
 # Design
 
@@ -15,7 +15,8 @@ How the calculator presents itself and behaves to visitors and to contributors. 
 
 - **File headers:** every first-party file starts with a header naming it, its own version, and its last edit date, for example `/* js/net.js v1.0.0 (Last Rev: 2026-11-13) */`. Bump it on every functional change. Vendored files and JSON are exempt.
 - **App version:** `Calc.VERSION` in `js/version.js`, shown in the footer and used as the offline cache name. Bump it with a `CHANGELOG.md` entry on every functional change.
-- **Examples:** example inputs are placeholders; read inputs with `Calc.UI.val` (text), `num`, or `need` (numbers), which fall back to the placeholder when the box is empty. Do not put demo data in `value=` unless the field drives other fields. A tool with row lists adds `clearAll` and `restoreExamples` to its definition and gets Clear All and Restore Examples buttons.
+- **Examples:** example inputs are placeholders; read inputs with `Calc.UI.val` (text), `num`, or `need` (numbers), which fall back to the placeholder when the box is empty. Do not put demo data in `value=` unless the field drives other fields. A tool with row lists adds `clearAll` and `restoreExamples` (rows only) to its definition and gets Clear All and Restore Examples buttons.
+- **Reset:** `app.js` gives every tool with inputs a Reset button that restores each box, menu, and checkbox to its starting state and fires its events. A tool whose output does not redraw from those events (lookup results, button output) adds `reset()`.
 - **Copy Results:** copies the tool name, visible result tables, boxes, outputs, and check lists, any text from the tool's `resultsText()`, and a share link. Never include secrets.
 - **Live updates:** every tool recalculates on input; there are no Calculate buttons except network lookups and generators. Storage / RAM multiplies only quantity x size (size x size was removed on purpose).
 - **Resolutions tool:** data lives in `GROUPS` in `js/resolution.js`. Ultrawide "21:9" panels reduce to 64:27, 43:18, or 12:5, and 1366x768 is 683:384; those rows carry `nominal: true`, and the lookup treats anything within `MARKETED_TOLERANCE_PCT` (3%, in `js/ui/display.js`) as a nominal match. Standard groups are at least about 6% apart, so do not raise the tolerance much. Compare reduced ratios, never the group key string (16:10 reduces to 8:5).

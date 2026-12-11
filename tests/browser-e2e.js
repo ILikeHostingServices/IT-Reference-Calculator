@@ -1,4 +1,4 @@
-/* tests/browser-e2e.js v1.1.0 (Last Rev: 2026-11-25) */
+/* tests/browser-e2e.js v1.1.1 (Last Rev: 2026-12-10) */
 /* End-to-end browser checks: share links, copy buttons, search, DNS and email tools against mocked DNS over HTTPS,
    header analyzer, secrets kept out of links, QR, offline mode. Not part of node --test or CI. Usage:
      npx wrangler dev --port 8790 --var PRIMARY_HOST:127.0.0.1
@@ -24,7 +24,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process
   });
 
   // 1. Share link round trip (plain fields).
-  await p.goto(BASE + '#ipv4'); await p.fill('#ipv4-address', '10.9.8.7'); await p.fill('#ipv4-prefix', '20'); await p.waitForTimeout(500);
+  await p.goto(BASE + '#ipv4'); await p.fill('#ipv4-address', '10.9.8.7'); await p.selectOption('#ipv4-prefix', '20'); await p.waitForTimeout(500);
   ok(p.url().endsWith('#ipv4?address=10.9.8.7&prefix=20'), 'URL hash follows inputs: ' + p.url().split('/').pop());
   const p2 = await ctx.newPage(); await p2.goto(BASE + '#ipv4?address=172.16.5.4&prefix=12'); await p2.waitForTimeout(300);
   ok((await p2.textContent('#ipv4-results')).includes('172.16.0.0'), 'Opening a share link restores inputs and results');
