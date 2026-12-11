@@ -84,3 +84,12 @@ test("resolution lookup", () => {
   assert.equal(Calc.Resolution.lookup(768, 1024).known.rotated, true);
   assert.deepEqual(Calc.Resolution.parse("1920 by 1080"), { w: 1920, h: 1080 });
 });
+
+test("out of range percentages and hours are rejected", () => {
+  const C = Calc.Capacity;
+  assert.throws(() => C.transferTime(1, 1, 101), /more than 100/);
+  assert.throws(() => C.nvrStorage({ cameras: 1, bitrateMbps: 1, hoursPerDay: 25, days: 1, motionPct: 50 }), /more than 24/);
+  assert.throws(() => C.nvrStorage({ cameras: 1, bitrateMbps: 1, hoursPerDay: 24, days: 1, motionPct: 101 }), /more than 100/);
+  assert.throws(() => C.upsRuntime({ loadWatts: 1, batteryWh: 1, efficiencyPct: 90, upsWatts: 0, agingPct: 101 }), /more than 100/);
+  assert.throws(() => C.poeBudget([], -5), /zero or more/);
+});

@@ -1,4 +1,4 @@
-/* js/ui/utilities.js v1.2.0 (Last Rev: 2026-11-25) */
+/* js/ui/utilities.js v1.3.0 (Last Rev: 2026-12-10) */
 /* UI: Utilities - time decoder, cron explainer, chmod, number bases, password generator,
    encode/decode/hash, and Wi-Fi QR codes. All local; nothing is sent anywhere. */
 (function () {
@@ -213,6 +213,7 @@
       input.addEventListener("input", hash);
       hash();
     },
+    reset: () => { $("encode-out").hidden = true; U.hideError($("encode-error")); },
   });
 
   /* ---------- Wi-Fi QR ---------- */

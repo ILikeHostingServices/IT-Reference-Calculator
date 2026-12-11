@@ -1,4 +1,4 @@
-/* js/ipv4.js v1.0.0 (Last Rev: 2026-11-12) */
+/* js/ipv4.js v1.1.0 (Last Rev: 2026-12-10) */
 /* IPv4.js - IPv4 address / subnet math. Plain 32-bit integers (fits safely in Number). */
 window.Calc = window.Calc || {};
 
@@ -113,7 +113,25 @@ Calc.IPv4 = (function () {
     };
   }
 
+  // Every /prefix range inside the block of size /within that holds ip. within defaults to the next
+  // octet boundary up (/24, /16, /8, /0), which is never more than 256 rows.
+  function listSubnets(ip, prefix, within, limit = 1024) {
+    prefixToMaskUint32(prefix); // validates
+    if (within === undefined) within = prefix === 0 ? 0 : Math.floor((prefix - 1) / 8) * 8;
+    if (within > prefix) throw new Error(`The /${within} block is smaller than a /${prefix}: pick a larger block or a smaller subnet`);
+    const base = (ipToUint32(ip) & prefixToMaskUint32(within)) >>> 0;
+    const size = Math.pow(2, 32 - prefix);
+    const count = Math.pow(2, prefix - within);
+    const rows = [];
+    for (let i = 0; i < Math.min(count, limit); i++) {
+      const info = subnetInfo(uint32ToIp(base + i * size), prefix);
+      rows.push({ network: info.network, firstHost: info.firstHost, lastHost: info.lastHost, broadcast: prefix >= 31 ? "None" : info.broadcast });
+    }
+    return { block: `${uint32ToIp(base)}/${within}`, count, rows };
+  }
+
   return {
+    listSubnets,
     parseIp,
     octetsToUint32,
     uint32ToOctets,

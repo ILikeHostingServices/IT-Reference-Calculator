@@ -1,4 +1,4 @@
-README.md v2.4.0 (Last Rev: 2026-11-25)
+README.md v2.6.0 (Last Rev: 2026-12-10)
 
 # IT Reference Calculator
 
@@ -6,11 +6,11 @@ README.md v2.4.0 (Last Rev: 2026-11-25)
 
 Free IT calculators and references from ILHS, live at https://calc.ilhs.app. Everything runs in the browser and works offline once loaded. The only requests that leave the page are the DNS and email checks, which send the name being looked up to Cloudflare's public DNS-over-HTTPS resolver (Google's as a backup); each of those tools says so on screen. You can also run or host your own copy: see [Run It Yourself](#run-it-yourself).
 
-The calculator opens on a Home page that lists every tool with a one-line summary. Every tool updates as you type and shows a worked example until you do: the grey example values in the boxes disappear when you start typing. Each tool has **Copy Link** (a link with your inputs, so you can paste it into a ticket) and **Copy Results** (the results as text, with that link), and each result row has its own copy button. Tools with example rows also have **Clear All** and **Restore Examples**. **Ctrl K** (or **/**) searches all tools.
+The calculator opens on a Home page that lists every tool with a one-line summary. Every tool updates as you type and shows a worked example until you do: the grey example values in the boxes disappear when you start typing. Each tool has **Copy Link** (a link with your inputs, so you can paste it into a ticket) and **Copy Results** (the results as text, with that link), and each result row has its own copy button. **Reset** puts a tool back to how it first opened; tools with example rows call it **Restore Examples** and also have **Clear All**. **Ctrl K** (or **/**) searches all tools.
 
 | Group | Tools |
 | --- | --- |
-| Network | Subnet Planner (IPv4 VLSM, route summarization, IPv6 prefix split with subnet IDs); IPv4 Subnet; IPv4 Toolkit (is this IP in that subnet, IP range to CIDR blocks, ACL wildcard masks); IPv6 Subnet (address type, embedded IPv4, reverse DNS name); IPv6 Toolkit (is this address in that prefix, EUI-64 addresses, ULA prefix generator); MAC Address (formats, vendor prefix, address type); Port Reference (searchable); IP Reference (public DNS resolvers, NTP and test servers, iperf3 servers, reserved ranges); Quick Links (other useful sites and tools); link to the SSL Certificate Checker |
+| Network | Subnet Planner (IPv4 VLSM, route summarization, IPv6 prefix split with subnet IDs); IPv4 Subnet (with a list of every range of the chosen size); IPv4 Toolkit (is this IP in that subnet, IP range to CIDR blocks, ACL wildcard masks); IPv6 Subnet (address type, embedded IPv4, reverse DNS name); IPv6 Toolkit (is this address in that prefix, EUI-64 addresses, ULA prefix generator); MAC Address (formats, vendor prefix, address type); Port Reference (searchable); IP Reference (public DNS resolvers, NTP and test servers, iperf3 servers, reserved ranges); Quick Links (other useful sites and tools); link to the SSL Certificate Checker |
 | DNS and Email | DNS Lookup (any record type, reverse lookups); Email Security (SPF with the 10-lookup count, DKIM, DMARC, MX, MTA-STS, TLS-RPT, BIMI, plus SPF and DMARC record builders); Email Header Analyzer (hop-by-hop path and delays, SPF/DKIM/DMARC results, phishing red flags) |
 | Storage and Capacity | RAID / JBOD (with rebuild time and read-error risk); Storage / RAM (unit converter, add it up, compare); Transfer Time (how long, or what speed you need); Backup Storage (GFS repository estimate); Camera / NVR Storage |
 | Infrastructure | Uptime / SLA (allowed downtime, availability from downtime, combined availability with redundancy); PoE Budget and UPS Runtime; Power and Heat (BTU/hr, VA, amps, breaker size with the 80% rule); Switch Port Planner (switches needed with growth and uplink ports) |
@@ -83,7 +83,9 @@ You do not need calc.ilhs.app or Cloudflare to use the calculator. Pick whicheve
 python -m http.server 8931            # Windows: py -m http.server 8931
 ```
 
-Then open http://localhost:8931. Every tool works offline except DNS Lookup and Email Security, which need internet access to `cloudflare-dns.com` or `dns.google`.
+No Git? Use **Code > Download ZIP** on GitHub, unzip it, and run the command inside the unzipped folder. Then open http://localhost:8931. Press Ctrl C in the terminal to stop the server. Every tool works without internet access except DNS Lookup and Email Security, which need `cloudflare-dns.com` or `dns.google`.
+
+To reach it from other computers on your network, run the same command and open `http://<this computer's IP address>:8931` on them (`python -m http.server` listens on all interfaces; allow the port through the computer's firewall if asked). To keep it private to your own computer, add `--bind 127.0.0.1`. Over plain HTTP on a network address, the Hashes section and offline mode are off, because browsers allow them only on HTTPS or `localhost`. For anything permanent, use a web server with HTTPS (below).
 
 ### 3. Run The Tests
 
@@ -105,6 +107,20 @@ Open http://127.0.0.1:8787 (use `127.0.0.1`, not `localhost`: any other hostname
 
 1. Copy only the published files to the web root: `index.html`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, `robots.txt`, `.well-known/`, `css/`, `js/`, and `assets/`. Everything else (docs, tests, `worker/`, config) is for development; `.assetsignore` lists it.
 2. Serve it over HTTPS. Offline mode (the service worker) only runs on HTTPS or `localhost`.
+   On a Linux server with nginx the general steps are: install nginx, clone the repository (for example to `/srv/calc-src`), copy the files above to a web root (for example `/var/www/calc`), point a server block at it, get a certificate (Let's Encrypt, or your internal CA), then `sudo nginx -t && sudo systemctl reload nginx`. To update, `git pull` and copy the files again.
+
+   ```nginx
+   server {
+       listen 443 ssl;
+       server_name calc.example.com;
+       ssl_certificate     /etc/ssl/certs/calc.example.com.pem;
+       ssl_certificate_key /etc/ssl/private/calc.example.com.key;
+       root /var/www/calc;
+       index index.html;
+       # add_header lines from step 3 go here
+   }
+   ```
+
 3. Send the security headers from `SECURITY_HEADERS` in `worker/index.js`. The Content Security Policy must keep `connect-src 'self' https://cloudflare-dns.com https://dns.google` (DNS tools), `img-src 'self' data:` (QR codes), and `worker-src 'self'` (offline mode). For nginx:
 
    ```nginx

@@ -1,8 +1,28 @@
-CHANGELOG.md v2.5.0 (Last Rev: 2026-12-03)
+CHANGELOG.md v2.6.0 (Last Rev: 2026-12-10)
 
 # Changelog
 
 Newest first. Versions are Major.Minor.Patch, always three places. Dates are YYYY-MM-DD.
+
+## v2.6.0 - 2026-12-10
+
+### Added
+- IPv4 Subnet: a list of every range of the chosen size, with the row holding your address highlighted. "Show Ranges Within" picks the block (for example every /27 inside a /22).
+- IPv4 Subnet: binary netmask and reverse DNS (PTR) name.
+- A Reset button on every tool with inputs.
+- README: running without Git, LAN access, and general nginx steps.
+
+### Changed
+- IPv4 Subnet: the prefix box is now a Subnet Size menu showing each prefix with its netmask.
+
+### Fixed
+- Typing a prefix after the address (10.0.0.5/22) in the IPv4 or IPv6 box was cut short at the first digit.
+- Clear All and Restore Examples reset only the example rows; they now reset the whole tool.
+- "Skip to Content" jumped to Home.
+- On phones the header logo link was narrower than the 44 px tap target.
+- The Resolutions "Show All" button did not update the share link.
+- A hand-typed camera bitrate left the old stream selected in the menu.
+- Percentages and hours above their limits (efficiency, recording share, battery wear, change rate, DMARC percent), planning years above 50, and negative PoE budget or UPS rating are now rejected with a message.
 
 ## v2.5.0 - 2026-12-03
 
