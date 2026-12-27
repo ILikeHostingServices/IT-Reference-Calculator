@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- index.html v2.7.0 (Last Rev: 2026-12-10) -->
+<!-- index.html v2.8.0 (Last Rev: 2026-12-27) -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -69,11 +69,14 @@
           <label for="planner-base">Address Block</label>
           <input type="text" id="planner-base" placeholder="10.20.0.0/22" class="mono-input" spellcheck="false" autocomplete="off">
         </div>
+        <p class="hint" id="planner-block" aria-live="polite"></p>
         <p class="hint">One line per subnet: a name and how many devices it needs to hold.</p>
+        <div class="planner-head" aria-hidden="true"><span>Subnet Name</span><span>Devices Needed</span></div>
         <div id="planner-list"></div>
         <button type="button" class="btn small" id="planner-add">+ Add Subnet</button>
         <p class="error" id="planner-error" hidden></p>
         <div id="planner-out"></div>
+        <button type="button" class="btn small" id="planner-details" aria-expanded="false" hidden>Show Details</button>
       </div>
       <div class="card">
         <h3>Summarize Routes</h3>

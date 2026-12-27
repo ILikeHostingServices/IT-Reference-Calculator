@@ -1,4 +1,4 @@
-/* tests/network.test.js v1.1.0 (Last Rev: 2026-11-25) */
+/* tests/network.test.js v1.2.0 (Last Rev: 2026-12-27) */
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -38,6 +38,8 @@ test("VLSM plan places big subnets first and reports free space", () => {
   assert.equal(plan.allocations[1].cidr, "10.20.2.0/24");
   assert.equal(plan.allocations[2].cidr, "10.20.3.0/31");
   assert.equal(plan.allocations[2].usable, 2);
+  assert.deepEqual(plan.allocations.map(a => [a.start, a.end, a.size]),
+    [["10.20.0.0", "10.20.1.255", 512], ["10.20.2.0", "10.20.2.255", 256], ["10.20.3.0", "10.20.3.1", 2]]);
   assert.deepEqual(plan.free.slice(0, 2), ["10.20.3.2/31", "10.20.3.4/30"]);
   assert.throws(() => Calc.Net.planSubnets("10.0.0.0/24", [{ name: "Too big", hosts: 300 }]), /Not enough space/);
 });

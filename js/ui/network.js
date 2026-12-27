@@ -1,4 +1,4 @@
-/* js/ui/network.js v1.3.1 (Last Rev: 2026-12-10) */
+/* js/ui/network.js v1.4.0 (Last Rev: 2026-12-27) */
 /* UI: Network tools - subnet planner (IPv4 VLSM, route summarization, IPv6 prefix split), IPv4 subnet,
    IPv4 toolkit, IPv6 subnet, IPv6 toolkit, MAC address, and port reference. IP Reference and
    Quick Links are static pages with no code. */
@@ -76,33 +76,84 @@
   U.register("planner", {
     init() {
       const base = $("planner-base"), err = $("planner-error"), out = $("planner-out");
+      const blockInfo = $("planner-block"), toggle = $("planner-details");
+      let details = false;
+      const count = n => n.toLocaleString("en-US");
+
+      // Say where the block starts and ends, even while the rows below still have a problem.
+      const describeBlock = () => {
+        blockInfo.textContent = "";
+        let net;
+        try { net = Calc.Net.parseCidr(U.val(base)); } catch (e) { return; }
+        const first = Calc.IPv4.uint32ToIp(net.network), last = Calc.IPv4.uint32ToIp(net.broadcast);
+        const blocks = net.prefix < 24 ? `, or ${count(2 ** (24 - net.prefix))} blocks of /24` : "";
+        const rounded = net.aligned ? "" : ` The block is ${Calc.Net.cidrString(net.network, net.prefix)}.`;
+        blockInfo.textContent = `Covers ${first} to ${last}: ${count(net.size)} ${net.size === 1 ? "address" : "addresses"}${blocks}.${rounded}`;
+      };
+
+      // One bar for the whole block plus a numbered key, both in address order.
+      const addressMap = (plan, subnets) => {
+        const bar = U.el("div", "addr-map");
+        bar.setAttribute("aria-hidden", "true");
+        const key = U.el("ul", "addr-key");
+        const add = (label, name, size, text, cls) => {
+          const seg = U.el("span", cls, size / plan.total >= 0.04 ? label : "");
+          seg.style.flexGrow = size;
+          seg.title = `${name}: ${text}`;
+          bar.appendChild(seg);
+          const li = document.createElement("li");
+          li.append(U.el("span", "addr-mark " + cls, label), U.el("strong", "", name), U.el("span", "addr-range", text));
+          key.appendChild(li);
+        };
+        subnets.forEach((a, i) => add(String(i + 1), a.name, a.size, `${a.start} to ${a.end}`, i % 2 ? "alt" : "used"));
+        const left = plan.total - plan.used;
+        if (left) {
+          const end = subnets[subnets.length - 1].end;
+          const from = Calc.IPv4.uint32ToIp(Calc.IPv4.ipToUint32(end) + 1);
+          const to = Calc.IPv4.uint32ToIp(Calc.Net.parseCidr(plan.base).broadcast);
+          add("", "Free", left, `${from} to ${to} (${count(left)} ${left === 1 ? "address" : "addresses"})`, "free");
+        }
+        out.append(bar, key);
+      };
+
       const run = () => {
         U.hideError(err);
         out.innerHTML = "";
+        toggle.hidden = true;
+        describeBlock();
         try {
           const reqs = plannerList.rows()
             .filter(r => r.hosts !== "")
             .map(r => ({ name: r.name.trim(), hosts: Number(r.hosts) }));
-          reqs.forEach(r => { if (!Number.isInteger(r.hosts) || r.hosts < 1) throw new Error(`"${r.name || "Subnet"}" needs a whole number of hosts (1 or more)`); });
+          reqs.forEach(r => { if (!Number.isInteger(r.hosts) || r.hosts < 1) throw new Error(`"${r.name || "Subnet"}" needs a whole number of devices (1 or more)`); });
           const plan = Calc.Net.planSubnets(U.val(base), reqs);
-          U.renderData(out, ["Name", "Hosts", "Subnet", "Netmask", "Usable range", "Broadcast", "Usable", "Spare"],
-            plan.allocations.map(a => [a.name, String(a.hosts), a.cidr, a.netmask, a.range, a.broadcast, a.usable.toLocaleString(), a.spare.toLocaleString()]),
-            { monoCols: [2, 3, 4, 5], caption: "Subnet plan" });
+          const subnets = [...plan.allocations].sort((a, b) => Calc.IPv4.ipToUint32(a.start) - Calc.IPv4.ipToUint32(b.start));
+          addressMap(plan, subnets);
+          const headers = ["Name", "Devices Needed", "Subnet", "Usable Range", "Spare"];
+          if (details) headers.push("Netmask", "Broadcast", "Usable");
+          U.renderData(out, headers,
+            subnets.map((a, i) => {
+              const row = [`${i + 1}. ${a.name}`, count(a.hosts), a.cidr, a.range, count(a.spare)];
+              if (details) row.push(a.netmask, a.broadcast, count(a.usable));
+              return row;
+            }),
+            { monoCols: details ? [2, 3, 5, 6] : [2, 3], caption: "Subnet plan" });
           const pct = (plan.used / plan.total) * 100;
-          const summary = U.el("p", "notes", `Used ${plan.used.toLocaleString()} of ${plan.total.toLocaleString()} addresses in ${plan.base} (${pct.toFixed(1)}%). Free space: ${plan.free.length ? plan.free.join(", ") : "none"}.`);
-          out.appendChild(summary);
-          const meter = U.el("div", "meter" + (pct > 90 ? " warn" : ""));
-          const bar = document.createElement("span");
-          bar.style.width = `${Math.min(100, pct)}%`;
-          meter.appendChild(bar);
-          out.appendChild(meter);
+          out.appendChild(U.el("p", "notes", `Used ${count(plan.used)} of ${count(plan.total)} addresses in ${plan.base} (${pct.toFixed(1)}%). Free blocks: ${plan.free.length ? plan.free.join(", ") : "none"}.`));
+          toggle.hidden = false;
         } catch (e) {
           U.showError(err, e.message);
         }
       };
+      toggle.addEventListener("click", () => {
+        details = !details;
+        toggle.textContent = details ? "Hide Details" : "Show Details";
+        toggle.setAttribute("aria-expanded", String(details));
+        run();
+      });
       plannerList = U.makeList($("planner-list"), [
         { key: "name", type: "text", cls: "name-input", label: "Subnet name", placeholder: "Name (for example Staff VLAN)" },
-        { key: "hosts", type: "number", cls: "num-input", label: "Hosts needed", placeholder: "Hosts", min: 1, step: 1 },
+        { key: "hosts", type: "number", cls: "num-input", label: "Devices needed", placeholder: "Devices", min: 1, step: 1 },
       ], [
         { name: "Staff", hosts: 300 }, { name: "Wi-Fi Guests", hosts: 200 }, { name: "Servers", hosts: 50 },
         { name: "Printers", hosts: 20 }, { name: "Management", hosts: 10 }, { name: "Firewall link", hosts: 2 },
