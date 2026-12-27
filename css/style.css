@@ -1,4 +1,4 @@
-/* style.css v3.2.0 (Last Rev: 2026-12-10)
+/* style.css v3.3.0 (Last Rev: 2026-12-27)
    IT Reference Calculator styles. Colors, fonts, header, and buttons follow the ILHS brand as used on
    ilhs.app (ILikeHostingServices/ILHS-Primary-Website site/assets/css/site.css). Dark first; light follows
    the system setting. Every size comes from the ILHS Shared Sizing Spec block below, pinned in
@@ -274,6 +274,22 @@ textarea.field, .form-row textarea { width: 100%; min-height: 8rem; resize: vert
 .meter.warn > span { background: var(--amber); }
 .meter.over > span { background: var(--red); }
 
+/* ---------- Subnet Planner ---------- */
+.planner-head, #planner-list .list-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) var(--tap); gap: 0.5rem; }
+.planner-head { font-size: var(--fs-label); font-weight: 600; color: var(--muted); margin-bottom: 0.25rem; }
+#planner-add { margin-bottom: 0.5rem; }
+#planner-details { margin-top: 0.75rem; }
+.addr-map { display: flex; gap: 2px; height: 2rem; margin-top: 0.75rem; }
+.addr-map > span { flex: 0 1 0; min-width: 3px; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 0.25rem; font: 700 var(--fs-label)/1 var(--mono); }
+.addr-map .used, .addr-key .used { background: var(--accent); color: var(--accent-ink); }
+.addr-map .alt, .addr-key .alt { background: color-mix(in srgb, var(--accent) 65%, var(--text)); color: var(--bg); }
+.addr-map .free, .addr-key .free { background: var(--surface-2); border: 1px dashed var(--field-line); }
+.addr-key { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.25rem; font-size: var(--fs-small); }
+.addr-key li { display: grid; grid-template-columns: 1.5rem minmax(0, 10rem) minmax(0, 1fr); gap: 0.5rem; align-items: center; }
+.addr-key strong { overflow-wrap: anywhere; }
+.addr-mark { height: 1.5rem; display: flex; align-items: center; justify-content: center; border-radius: 0.25rem; font: 700 var(--fs-label)/1 var(--mono); }
+.addr-range { font-family: var(--mono); color: var(--muted); }
+
 /* ---------- Data Conversions ---------- */
 .unit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
 .unit-grid h4 { margin: 0.25rem 0 0; font-size: var(--fs-small); }
@@ -405,6 +421,9 @@ body.is-home .layout { grid-template-columns: minmax(0, 1fr); }
   .kv td:first-child { grid-column: 1 / -1; width: auto; padding-bottom: 0; }
   .kv td:nth-child(2) { align-self: center; }
   .storage-row, .list-row { padding-bottom: 0.5rem; border-bottom: 1px dashed var(--line); }
+  #planner-list .list-row { padding-bottom: 0; border-bottom: 0; }
+  .addr-key li { grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0 0.5rem; }
+  .addr-range { grid-column: 2; }
 }
 
 /* ---------- Wi-Fi sign (print only) ---------- */
