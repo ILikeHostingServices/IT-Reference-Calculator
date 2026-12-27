@@ -1,8 +1,17 @@
-CHANGELOG.md v2.7.0 (Last Rev: 2026-12-10)
+CHANGELOG.md v2.8.0 (Last Rev: 2026-12-27)
 
 # Changelog
 
 Newest first. Versions are Major.Minor.Patch, always three places. Dates are YYYY-MM-DD.
+
+## v2.8.0 - 2026-12-27
+
+### Added
+- Subnet Planner: a line showing where the address block starts and ends, column headings on the subnet rows, and an address map of the block with a numbered key.
+
+### Changed
+- Subnet Planner results are in address order with Name, Devices Needed, Subnet, Usable Range, and Spare. Netmask, Broadcast, and Usable are behind Show Details.
+- The planner says "devices" instead of "hosts".
 
 ## v2.7.0 - 2026-12-10
 

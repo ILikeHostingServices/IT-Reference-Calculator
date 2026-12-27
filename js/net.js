@@ -1,4 +1,4 @@
-/* js/net.js v1.0.0 (Last Rev: 2026-11-12) */
+/* js/net.js v1.1.0 (Last Rev: 2026-12-27) */
 /* Net.js - IPv4 planning helpers built on Calc.IPv4: CIDR parsing, "is this IP in that subnet",
    range to CIDR blocks, Cisco-style ACL wildcards, VLSM subnet planning, and route summarization.
    Addresses are unsigned 32-bit integers held in Numbers (safe up to 2^53). */
@@ -68,15 +68,16 @@ Calc.Net = (function () {
   // Smallest prefix whose block holds `hosts` usable addresses (network + broadcast reserved,
   // except /31 point-to-point links and /32 single hosts).
   function prefixForHosts(hosts) {
-    if (!Number.isInteger(hosts) || hosts < 1) throw new Error("Each subnet needs at least 1 host");
+    if (!Number.isInteger(hosts) || hosts < 1) throw new Error("Each subnet needs at least 1 device");
     if (hosts === 1) return 32;
     if (hosts === 2) return 31;
     for (let p = 30; p >= 0; p--) if (2 ** (32 - p) - 2 >= hosts) return p;
-    throw new Error("Too many hosts for IPv4");
+    throw new Error("Too many devices for IPv4");
   }
 
   // VLSM: carve `requests` ([{ name, hosts }]) out of a base block, largest first so every
   // subnet stays aligned. Returns allocations in request order plus the free space left.
+  // start, end, and size cover a whole block, including its network and broadcast addresses.
   function planSubnets(baseText, requests) {
     const base = parseCidr(baseText);
     if (!requests.length) throw new Error("Add at least one subnet to plan");
@@ -88,7 +89,7 @@ Calc.Net = (function () {
     let cursor = base.network;
     for (const s of order) {
       if (cursor + s.size - 1 > base.broadcast) {
-        throw new Error(`Not enough space in ${cidrString(base.network, base.prefix)} for "${s.name}" (${s.hosts} hosts). Use a bigger block or fewer hosts.`);
+        throw new Error(`Not enough space in ${cidrString(base.network, base.prefix)} for "${s.name}" (${s.hosts} devices). Use a bigger block or fewer devices.`);
       }
       s.network = cursor;
       cursor += s.size;
@@ -100,6 +101,9 @@ Calc.Net = (function () {
       return {
         name: s.name,
         hosts: s.hosts,
+        start: V4.uint32ToIp(s.network),
+        end: V4.uint32ToIp(s.network + s.size - 1),
+        size: s.size,
         cidr: cidrString(s.network, s.prefix),
         netmask: V4.uint32ToIp(V4.prefixToMaskUint32(s.prefix)),
         range: `${V4.uint32ToIp(first)} - ${V4.uint32ToIp(last)}`,

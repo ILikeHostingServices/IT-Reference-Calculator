@@ -1,10 +1,18 @@
-DECISIONS.md v1.6.0 (Last Rev: 2026-12-10)
+DECISIONS.md v1.7.0 (Last Rev: 2026-12-27)
 
 # Decisions
 
 Newest first. Never delete an entry. To change a decision, add a new entry that supersedes it and note the old ID. Do not relitigate a recorded decision unless new evidence invalidates it.
 
 Entry format: ID, date (YYYY-MM-DD), decision, why, evidence label, how to undo. Entries D-001 to D-011 were moved here from the former `MEMORY.md` and `CLAUDE.md` on 2026-11-25.
+
+## D-023 - Subnet Planner Shows The Block As A Map
+
+- Date: 2026-12-27
+- Decision: The planner states where the block starts and ends, labels the input columns, draws an address map with a numbered key, lists results in address order, and keeps Netmask, Broadcast, and Usable behind Show Details. The VLSM math is unchanged. Version 2.8.0 goes to `main` without the staging test step, a one-time exception the owner asked for; the staging-first rule still stands.
+- Why: The owner could not tell that the numbers were device counts or how the subnets fit in the block.
+- Evidence: `[USER]`
+- Undo: Revert the version 2.8.0 commit.
 
 ## D-022 - App-First Header, Sticky Footer, One-Card Password Tool
 
